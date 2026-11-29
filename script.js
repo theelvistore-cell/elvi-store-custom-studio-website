@@ -280,7 +280,7 @@ codeNote.innerHTML =
   '<p class="order-code-label">Your order code</p>' +
   '<p class="order-code-value"></p>' +
   '<button type="button" class="copy-code-btn"><i class="fa-regular fa-copy"></i> Copy code</button>' +
-  '<p class="order-code-hint">Please paste this code in the "Order Code" box of the form below.</p>';
+  '<p class="order-code-hint">Please save this code. If you fill the optional form below, paste it in the "Order Code" box.</p>';
 
 const formWrapper = document.querySelector('.form-wrapper');
 if (formWrapper) {
