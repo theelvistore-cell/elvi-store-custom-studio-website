@@ -16,11 +16,13 @@ const MAX_PICTURES = 12;           // most pictures in one order
 const MAX_SIDE = 1000;             // longest side of a shrunk picture, in pixels
 const MAX_PICTURE_CHARS = 900000;  // aim for pictures under roughly 650 KB each
 const MAX_TOTAL_CHARS = 8000000;   // the biggest the whole order may be
+
 // Your WhatsApp number (country code first, no + or spaces)
 const WHATSAPP_NUMBER = '919384587879';
 
 // Remembers the customer's details so they don't retype them
 let customerInfo = { name: '', whatsapp: '', instagram: '' };
+
 // ---------- What the customer has chosen so far ----------
 let chosenProduct = '';            // e.g. "Daily Frocks" (set when she taps a style button)
 const lastSent = {};               // remembers the last order of each kind, so we never send it twice
@@ -43,7 +45,7 @@ function makeContinueLink(box) {
 
 function showContinueLink(link, code) {
   if (!link) return;
-  link.textContent = 'Design saved (' + code + ')  -  Continue to order \u2193';
+  link.textContent = 'Design saved (' + code + ')  -  we will WhatsApp you \u2193';
   link.hidden = false;
 }
 
@@ -204,7 +206,7 @@ optionGrid.classList.add('wizard-on');
 showStep(0);
 
 // =====================================================
-// PART 5: Messages, the Order Code note, and the "Continue to order" pop-up
+// PART 5: Messages, the Order Code note, and the "design saved" pop-up
 // =====================================================
 
 // a message line that sits under a pair of Back/Next buttons
@@ -217,21 +219,18 @@ function makeStatusLine(buttonsRow) {
   return line;
 }
 
-function showOrderCode(code) {
-  codeNote.querySelector('.order-code-value').textContent = code;
-  codeNote.hidden = false;
+function showStatus(line, text, kind) {
+  if (!line) return;
+  line.textContent = text;
+  line.className = 'order-status ' + kind;
+  line.hidden = false;
 
-  // fill the name and order code into the WhatsApp button
-  const wa = document.getElementById('wa-link');
-  if (wa) {
-    const msg = "Hi, I'd like to reach out about my order. My name is " +
-      customerInfo.name + ' and my order code is ' + code + '.';
-    wa.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+  // make sure she can see an error message
+  if (kind === 'error') {
+    line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
-}
 
-// the Order Code note, above the order form
 // copies text to the clipboard and shows "Copied!" on the button for 2 seconds
 function copyText(text, button) {
   if (!button.dataset.original) {
@@ -294,20 +293,28 @@ codeNote.querySelector('.copy-code-btn').addEventListener('click', function () {
 function showOrderCode(code) {
   codeNote.querySelector('.order-code-value').textContent = code;
   codeNote.hidden = false;
+
+  // fill the name and order code into the WhatsApp button
+  const wa = document.getElementById('wa-link');
+  if (wa) {
+    const msg = "Hi, I'd like to reach out about my order. My name is " +
+      customerInfo.name + ' and my order code is ' + code + '.';
+    wa.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+  }
 }
 
 
-// the pop-up that tells her to continue to the order form
+// the pop-up that tells her the design is saved
 const notice = document.createElement('dialog');
 notice.className = 'notice-modal';
 notice.innerHTML =
   '<div class="notice-icon">&#10003;</div>' +
   '<h3>Your design is saved!</h3>' +
-  '<p class="notice-label">Your order code. Copy your Code</p>' +
+  '<p class="notice-label">Your order code</p>' +
   '<p class="notice-code"></p>' +
-  '<p class="notice-text">One last step: fill in your contact details below so we can start on your outfit.</p>' +
-  '<button type="button" class="btn-next notice-continue">Continue to order</button>' +
-  '<button type="button" class="btn-ghost notice-close">Not yet</button>';
+  '<p class="notice-text">We have your details and will message you on WhatsApp shortly. You can also message us right now with your code.</p>' +
+  '<button type="button" class="btn-next notice-whatsapp">Chat with us on WhatsApp</button>' +
+  '<button type="button" class="btn-ghost notice-close">Close</button>';
 document.body.appendChild(notice);
 
 function openNotice(code) {
@@ -315,9 +322,11 @@ function openNotice(code) {
   notice.showModal();
 }
 
-notice.querySelector('.notice-continue').addEventListener('click', function () {
-  notice.close();
-  document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+notice.querySelector('.notice-whatsapp').addEventListener('click', function () {
+  const code = notice.querySelector('.notice-code').textContent;
+  const msg = "Hi, I'd like to reach out about my order. My name is " +
+    customerInfo.name + ' and my order code is ' + code + '.';
+  window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
 });
 
 notice.querySelector('.notice-close').addEventListener('click', function () {
@@ -385,6 +394,8 @@ detailsModal.querySelector('.details-save').addEventListener('click', function (
 
   const p = pendingSave;
   pendingSave = null;
+  if (!p) return;
+
   p.order.customer = customerInfo;                     // sent to the backend
   p.order.choices['Customer Name'] = name;             // also shows with the other choices
   p.order.choices['WhatsApp Number'] = phone;
@@ -504,7 +515,7 @@ async function saveOrder(kind, order, files, ui) {
     showStatus(ui.status, 'Your design is saved!', 'ok');
     showOrderCode(result.orderCode);
     ui.done(result.orderCode);
-    openNotice(result.orderCode);       // tell her to continue to the order form
+    openNotice(result.orderCode);       // tell her the design is saved
 
   } catch (error) {
     console.error(error);
@@ -587,7 +598,7 @@ function submitWizard() {
     return;
   }
 
-    askDetailsThenSave('wizard', order, files, wizardUi);
+  askDetailsThenSave('wizard', order, files, wizardUi);
 }
 
 // =====================================================
@@ -638,7 +649,7 @@ if (ownInput && ownNextBtn) {
     }
   };
 
-  // Next: save the pictures, then tell her to continue to order
+  // Next: save the pictures, then show the "design saved" pop-up
   ownNextBtn.addEventListener('click', function () {
     const files = Array.from(ownInput.files).map(function (file) {
       return { label: 'Own design', file: file };
@@ -656,7 +667,7 @@ if (ownInput && ownNextBtn) {
       images: []
     };
 
-        askDetailsThenSave('own', order, files, ownUi);
+    askDetailsThenSave('own', order, files, ownUi);
   });
 }
 
@@ -766,4 +777,3 @@ if (ownInput && ownNextBtn) {
     observer.observe(video);
   });
 })();
-
