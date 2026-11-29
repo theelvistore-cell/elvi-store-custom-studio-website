@@ -217,16 +217,18 @@ function makeStatusLine(buttonsRow) {
   return line;
 }
 
-function showStatus(line, text, kind) {
-  if (!line) return;
-  line.textContent = text;
-  line.className = 'order-status ' + kind;
-  line.hidden = false;
+function showOrderCode(code) {
+  codeNote.querySelector('.order-code-value').textContent = code;
+  codeNote.hidden = false;
 
-  // make sure she can see an error message
-  if (kind === 'error') {
-    line.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // fill the name and order code into the WhatsApp button
+  const wa = document.getElementById('wa-link');
+  if (wa) {
+    const msg = "Hi, I'd like to reach out about my order. My name is " +
+      customerInfo.name + ' and my order code is ' + code + '.';
+    wa.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
   }
+}
 }
 
 // the Order Code note, above the order form
