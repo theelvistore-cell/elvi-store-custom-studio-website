@@ -16,7 +16,11 @@ const MAX_PICTURES = 12;           // most pictures in one order
 const MAX_SIDE = 1000;             // longest side of a shrunk picture, in pixels
 const MAX_PICTURE_CHARS = 900000;  // aim for pictures under roughly 650 KB each
 const MAX_TOTAL_CHARS = 8000000;   // the biggest the whole order may be
+// Your WhatsApp number (country code first, no + or spaces)
+const WHATSAPP_NUMBER = '919384587879';
 
+// Remembers the customer's details so they don't retype them
+let customerInfo = { name: '', whatsapp: '', instagram: '' };
 // ---------- What the customer has chosen so far ----------
 let chosenProduct = '';            // e.g. "Daily Frocks" (set when she taps a style button)
 const lastSent = {};               // remembers the last order of each kind, so we never send it twice
@@ -326,6 +330,76 @@ notice.addEventListener('click', function (event) {
 });
 
 // =====================================================
+// PART 5B: Ask for name + WhatsApp number BEFORE saving
+// =====================================================
+const detailsModal = document.createElement('dialog');
+detailsModal.className = 'notice-modal';
+detailsModal.innerHTML =
+  '<h3>Where can we reach you?</h3>' +
+  '<p class="notice-text">So we can start on your outfit, tell us how to contact you.</p>' +
+  '<input type="text" class="details-input" id="cust-name" placeholder="Your name" autocomplete="name">' +
+  '<input type="tel" class="details-input" id="cust-phone" placeholder="WhatsApp number" autocomplete="tel" inputmode="tel">' +
+  '<input type="text" class="details-input" id="cust-insta" placeholder="Instagram username (optional)">' +
+  '<p class="details-error" hidden></p>' +
+  '<button type="button" class="btn-next details-save">Save my design</button>' +
+  '<button type="button" class="btn-ghost details-cancel">Back</button>';
+document.body.appendChild(detailsModal);
+
+const custName = detailsModal.querySelector('#cust-name');
+const custPhone = detailsModal.querySelector('#cust-phone');
+const custInsta = detailsModal.querySelector('#cust-insta');
+const detailsError = detailsModal.querySelector('.details-error');
+let pendingSave = null;
+
+function askDetailsThenSave(kind, order, files, ui) {
+  pendingSave = { kind: kind, order: order, files: files, ui: ui };
+  custName.value = customerInfo.name;
+  custPhone.value = customerInfo.whatsapp;
+  custInsta.value = customerInfo.instagram;
+  detailsError.hidden = true;
+  detailsModal.showModal();
+}
+
+detailsModal.querySelector('.details-save').addEventListener('click', function () {
+  const name = custName.value.trim();
+  let phone = custPhone.value.replace(/\D/g, '');     // keep digits only
+  const insta = custInsta.value.trim().replace(/^@/, '');
+
+  if (name.length < 2) {
+    detailsError.textContent = 'Please enter your name.';
+    detailsError.hidden = false;
+    return;
+  }
+  if (phone.length === 10) {
+    phone = '91' + phone;                              // add India code
+  }
+  if (phone.length < 10 || phone.length > 15) {
+    detailsError.textContent = 'Please enter a valid WhatsApp number.';
+    detailsError.hidden = false;
+    return;
+  }
+
+  customerInfo = { name: name, whatsapp: phone, instagram: insta };
+
+  const p = pendingSave;
+  pendingSave = null;
+  p.order.customer = customerInfo;                     // sent to the backend
+  p.order.choices['Customer Name'] = name;             // also shows with the other choices
+  p.order.choices['WhatsApp Number'] = phone;
+  if (insta) {
+    p.order.choices['Instagram'] = insta;
+  }
+
+  detailsModal.close();
+  saveOrder(p.kind, p.order, p.files, p.ui);
+});
+
+detailsModal.querySelector('.details-cancel').addEventListener('click', function () {
+  pendingSave = null;
+  detailsModal.close();
+});
+
+// =====================================================
 // PART 6: Saving an order (sending it to your backend)
 // =====================================================
 
@@ -511,7 +585,7 @@ function submitWizard() {
     return;
   }
 
-  saveOrder('wizard', order, files, wizardUi);
+    askDetailsThenSave('wizard', order, files, wizardUi);
 }
 
 // =====================================================
@@ -580,7 +654,7 @@ if (ownInput && ownNextBtn) {
       images: []
     };
 
-    saveOrder('own', order, files, ownUi);
+        askDetailsThenSave('own', order, files, ownUi);
   });
 }
 
