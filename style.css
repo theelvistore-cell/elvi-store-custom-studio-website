@@ -1345,3 +1345,78 @@ header > *:not(video) {
 .contact-row > a[href*="instagram.com"] {
   background: linear-gradient(45deg, #dc2743, #bc1888);
 }
+
+/* ---------- "Where can we reach you?" pop-up ---------- */
+.details-modal {
+  width: min(92vw, 420px);
+  padding: 28px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: #1f2326;
+  color: #f3eee9;
+  text-align: left;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.details-modal::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+}
+.details-modal h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  text-align: center;
+  margin: 0 0 6px;
+}
+.details-sub {
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.75;
+  margin: 0 0 18px;
+}
+.details-field { display: block; margin-bottom: 14px; }
+.details-label {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+  opacity: 0.85;
+}
+.details-label em { opacity: 0.6; font-style: normal; }
+.details-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.details-box:focus-within {
+  border-color: #d4416e;
+  box-shadow: 0 0 0 3px rgba(212, 65, 110, 0.25);
+}
+.details-box i { color: #d4416e; width: 18px; text-align: center; }
+.details-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 16px;
+  font-family: 'Poppins', sans-serif;
+}
+.details-box input::placeholder { color: rgba(255, 255, 255, 0.35); }
+.details-error {
+  color: #ff8a8a;
+  font-size: 0.85rem;
+  margin: 0 0 10px;
+  text-align: center;
+}
+.details-modal .btn-next,
+.details-modal .btn-ghost {
+  width: 100%;
+  margin-top: 8px;
+}
