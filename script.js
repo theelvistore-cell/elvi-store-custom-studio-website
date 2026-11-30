@@ -335,13 +335,19 @@ notice.addEventListener('click', function (event) {
 // PART 5B: Ask for name + WhatsApp number BEFORE saving
 // =====================================================
 const detailsModal = document.createElement('dialog');
-detailsModal.className = 'notice-modal';
+detailsModal.className = 'notice-modal details-modal';
 detailsModal.innerHTML =
   '<h3>Where can we reach you?</h3>' +
-  '<p class="notice-text">So we can start on your outfit, tell us how to contact you.</p>' +
-  '<input type="text" class="details-input" id="cust-name" placeholder="Your name" autocomplete="name">' +
-  '<input type="tel" class="details-input" id="cust-phone" placeholder="WhatsApp number" autocomplete="tel" inputmode="tel">' +
-  '<input type="text" class="details-input" id="cust-insta" placeholder="Instagram username (optional)">' +
+  '<p class="details-sub">So we can start on your outfit, tell us how to contact you.</p>' +
+  '<label class="details-field"><span class="details-label">Your name</span>' +
+    '<span class="details-box"><i class="fa-solid fa-user"></i>' +
+    '<input type="text" id="cust-name" placeholder="e.g. Priya" autocomplete="name"></span></label>' +
+  '<label class="details-field"><span class="details-label">WhatsApp number</span>' +
+    '<span class="details-box"><i class="fa-brands fa-whatsapp"></i>' +
+    '<input type="tel" id="cust-phone" placeholder="e.g. 98765 43210" autocomplete="tel" inputmode="tel"></span></label>' +
+  '<label class="details-field"><span class="details-label">Instagram username <em>(optional)</em></span>' +
+    '<span class="details-box"><i class="fa-brands fa-instagram"></i>' +
+    '<input type="text" id="cust-insta" placeholder="@yourname" autocapitalize="none"></span></label>' +
   '<p class="details-error" hidden></p>' +
   '<button type="button" class="btn-next details-save">Save my design</button>' +
   '<button type="button" class="btn-ghost details-cancel">Back</button>';
